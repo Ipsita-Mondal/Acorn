@@ -147,6 +147,21 @@ describe("visual aid: only on request, only from the memory's own statements, al
 });
 
 describe("explore image: SAM boxes → Muse Spark reading → user confirms → linked memory", () => {
+  beforeAll(() => void (process.env.ACORN_ENABLE_EXPLORE_IMAGE = "1"));
+  afterAll(() => void delete process.env.ACORN_ENABLE_EXPLORE_IMAGE);
+
+  it("is off unless ACORN_ENABLE_EXPLORE_IMAGE=1: nothing is segmented and no artifact is written", async () => {
+    const { memory } = await saveCapture({ kind: "image", bytes: await SAMPLE(), originalName: "job-listing-screenshot.png" });
+    delete process.env.ACORN_ENABLE_EXPLORE_IMAGE;
+    try {
+      const before = (await import("@/lib/store").then((s) => s.listArtifacts({}))).length;
+      expect((await explore(jsonReq({ target: "the deadline" }), ctx(memory.id))).status).toBe(404);
+      expect((await import("@/lib/store").then((s) => s.listArtifacts({}))).length).toBe(before);
+    } finally {
+      process.env.ACORN_ENABLE_EXPLORE_IMAGE = "1";
+    }
+  });
+
   it("finds regions, reads one, and saves it only after confirmation; the original is never changed", async () => {
     const bytes = await SAMPLE();
     const { memory } = await saveCapture({ kind: "image", bytes, originalName: "job-listing-screenshot.png" });
