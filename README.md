@@ -71,7 +71,7 @@ Everything below is implemented in this repository's code (the Git history start
 - **Learning workflow.** For something you want to learn: a study pack (session plan, notes, flashcards, practice questions) assembled from the memory's own facts, with progress tracking and a revision date you pick (`/learn`).
 - **Reminders and action tracking.** Create, edit, snooze, dismiss, complete and reopen reminders (`/reminders`). A scheduled, idempotent worker delivers due reminders to the in-app inbox (`/notifications`), with quiet hours, a daily limit, time zones and an optional morning briefing (`/briefing`). Actions are *Suggested*, *Simulated* or *Executed*, and an executed action can only be completed with written evidence.
 - **Visual learning aids.** "Create visual aid" on a memory draws a labelled picture from that memory's own statements: Muse Image in Meta mode, an SVG diagram drawn by Acorn in demo mode. It is shown as an AI illustration, not evidence, and never edits the memory.
-- **Explore image.** Ask SAM 3.1 where something is in a saved screenshot, then have Muse Spark read the chosen region. In the live tests SAM returned no regions; demo mode uses fixed boxes for the built-in sample screenshots only.
+- **Explore image (off by default).** Ask SAM 3.1 where something is in a saved screenshot, then have Muse Spark read the chosen region. In the live tests SAM returned no regions, so the panel and its API are turned off unless `ACORN_ENABLE_EXPLORE_IMAGE=1`; demo mode then uses fixed boxes for the built-in sample screenshots only.
 - **Meta model usage.** `/usage` lists every stored model use with provider, model, status, duration, tokens when returned and attempts. Demo stand-ins are labelled and never counted as Meta.
 
 ## Architecture
@@ -201,7 +201,7 @@ All Meta calls are server-side and go through one client, `src/lib/ai/meta-clien
 | Built-in job-listing sample | A labelled replay of the saved real Muse Spark result, **only if** the saved file exists locally; in a fresh clone it is the demo rules like everything else | Muse Spark 1.3, live |
 | Voice transcription | Not performed: the transcript is empty and says so | Muse Voice Transcribe 1.0, live |
 | Visual aid | SVG diagram drawn by Acorn, labelled as not a Muse Image result | Muse Image 1.0, live |
-| Explore image | Fixed boxes for built-in sample screenshots only | SAM 3.1 + Muse Spark, live |
+| Explore image (only with `ACORN_ENABLE_EXPLORE_IMAGE=1`) | Fixed boxes for built-in sample screenshots only | SAM 3.1 + Muse Spark, live |
 | Related memories, Today, insights, search ranking, agent plans and tools, CV matching, resume and cover-letter drafts, recipes, study packs, reminders, notifications | Deterministic Acorn logic over stored data | The same deterministic logic (no model) |
 
 Live calls require **your own** Meta Model API key; the repository contains no key and the default configuration makes no request. Setup: [Live Meta API setup](#live-meta-api-setup).
